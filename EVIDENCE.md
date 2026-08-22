@@ -89,3 +89,51 @@ PostgreSQL/pgvector, Redis, Celery, and background processing.
 ### Sprint 1 Verification
 Status: Design requirements completed.
 Implementation begins in Sprint 2 only after this sprint is committed.
+
+## Sprint 2 — Infrastructure Evidence
+
+### FastAPI
+Evidence:
+- FastAPI application imports successfully.
+- `/health` returned a successful health response.
+- `/ready` returned PostgreSQL and Redis as healthy.
+
+### PostgreSQL
+Evidence:
+- Docker Compose PostgreSQL container reported healthy.
+- `pg_isready` reported that PostgreSQL was accepting connections.
+- FastAPI readiness check successfully executed `SELECT 1`.
+
+### Redis
+Evidence:
+- Docker Compose Redis container reported healthy.
+- Redis `PING` returned `PONG`.
+- FastAPI readiness check successfully connected to Redis.
+
+### Celery
+Evidence:
+- Celery application loaded successfully.
+- Broker configured as Redis.
+- Result backend configured as Redis.
+- Direct Redis broker connectivity returned `True`.
+
+### Docker Compose
+Evidence:
+- `docker compose config` completed successfully.
+- PostgreSQL and Redis services started successfully.
+- Both services reported healthy.
+
+### Configuration
+Evidence:
+- Environment-based settings loaded through Pydantic Settings.
+- `.env` is local-only.
+- `.env.example` contains placeholder configuration.
+
+### Health Checks
+Evidence:
+- `GET /health` returned application health.
+- `GET /ready` verified PostgreSQL and Redis connectivity.
+
+### Sprint 2 Verification
+Status: Infrastructure requirements completed.
+All Sprint 2 services and checks verified successfully.
