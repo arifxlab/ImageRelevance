@@ -137,3 +137,46 @@ Evidence:
 ### Sprint 2 Verification
 Status: Infrastructure requirements completed.
 All Sprint 2 services and checks verified successfully.
+
+## Sprint 3 — Database Verification
+
+### Migration
+Command:
+alembic upgrade head
+
+Result:
+992f2ea89113 (head)
+
+### Schema verification
+Command:
+alembic check
+
+Result:
+No new upgrade operations detected.
+
+### PostgreSQL tables
+Verified:
+- ai_call_records
+- images
+- posts
+- embeddings
+- image_metadata
+- image_tags
+- suggestions
+- reviews
+
+### Vector storage
+Verified:
+embeddings.vector -> PostgreSQL vector
+
+### Foreign keys
+Verified:
+- embeddings.image_id -> images.id
+- embeddings.post_id -> posts.id
+- image_metadata.image_id -> images.id
+- image_tags.image_metadata_id -> image_metadata.id
+- suggestions.post_id -> posts.id
+- suggestions.image_id -> images.id
+- reviews.suggestion_id -> suggestions.id
+
+Status: PASS
