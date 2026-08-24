@@ -2,6 +2,7 @@ from app.models.ai_call import AICallRecord
 from app.models.embedding import Embedding
 from app.models.image import Image
 from app.models.image_metadata import ImageMetadata
+from app.models.job import ProcessingJob
 from app.models.post import Post
 from app.models.review import Review
 from app.models.suggestion import Suggestion
@@ -12,8 +13,9 @@ __all__ = [
     "Embedding",
     "Image",
     "ImageMetadata",
-    "ImageTag",
+    "ProcessingJob",
     "Post",
     "Review",
     "Suggestion",
+    "ImageTag",
 ]

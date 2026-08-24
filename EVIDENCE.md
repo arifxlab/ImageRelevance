@@ -180,3 +180,93 @@ Verified:
 - reviews.suggestion_id -> suggestions.id
 
 Status: PASS
+
+## Sprint 5 — Batch Processing
+
+### Processing Job State Model
+Implemented:
+- PENDING
+- QUEUED
+- PROCESSING
+- COMPLETED
+- FAILED
+
+Verification:
+- Job status tests: 2 passed.
+
+### Processing Job Persistence
+Created:
+- processing_jobs PostgreSQL table
+- UUID primary key
+- status
+- total_items
+- processed_items
+- failed_items
+- retry_count
+- error_message
+- created_at
+- updated_at
+
+### Migration
+Command:
+alembic upgrade head
+
+Result:
+baad9987045e (head)
+
+### PostgreSQL Verification
+Command:
+\d processing_jobs
+
+Result:
+- processing_jobs table exists.
+- UUID primary key verified.
+- Progress counters verified.
+- Retry counter verified.
+- Failure message field verified.
+- Timestamp fields verified.
+
+### Schema Verification
+Command:
+alembic check
+
+Result:
+No new upgrade operations detected.
+
+Status: PASS
+
+### Idempotency Protection
+
+Implemented:
+- Idempotency key on processing jobs.
+- Maximum key length: 255 characters.
+- Database-level unique constraint:
+  uq_processing_jobs_idempotency_key
+- Existing jobs are migrated with deterministic legacy keys.
+- Duplicate job keys are rejected by the database.
+
+Migration:
+- 7afca067a44f_add_job_idempotency_key.py
+
+Verification:
+- lembic upgrade head -> 7afca067a44f (head)
+- lembic check -> No new upgrade operations detected.
+- PostgreSQL unique constraint verified.
+
+### Test Suite Verification
+
+Command:
+python -m pytest -q
+
+Result:
+23 passed
+
+Idempotency tests:
+- Different idempotency keys accepted.
+- Duplicate idempotency keys rejected.
+
+Test environment:
+- pytest-asyncio configured with session-scoped event loop.
+- Windows asyncpg event-loop lifecycle verified.
+
+Status: PASS
