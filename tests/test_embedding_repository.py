@@ -1,0 +1,186 @@
+import pytest
+from uuid import uuid4
+
+from app.db.session import AsyncSessionLocal
+from app.models.embedding import Embedding
+from app.models.image import Image
+from app.models.post import Post
+from app.repositories.embedding_repository import (
+    get_embedding_for_image,
+    get_embedding_for_post,
+    list_image_embeddings,
+)
+
+
+@pytest.mark.asyncio
+async def test_get_embedding_for_image_returns_matching_embedding():
+    image_id = uuid4()
+
+    async with AsyncSessionLocal() as session:
+        image = Image(
+            id=image_id,
+            source_url="https://example.com/test-image.jpg",
+            filename="test-image.jpg",
+            mime_type="image/jpeg",
+        )
+
+        session.add(image)
+        await session.flush()
+
+        embedding = Embedding(
+            image_id=image_id,
+            model="test-model",
+            dimensions=3,
+            vector=[0.1, 0.2, 0.3],
+        )
+
+        session.add(embedding)
+        await session.commit()
+
+    async with AsyncSessionLocal() as session:
+        result = await get_embedding_for_image(
+            session,
+            image_id,
+        )
+
+        assert result is not None
+        assert result.image_id == image_id
+        assert result.model == "test-model"
+
+
+@pytest.mark.asyncio
+async def test_get_embedding_for_post_returns_matching_embedding():
+    post_id = uuid4()
+
+    async with AsyncSessionLocal() as session:
+        post = Post(
+            id=post_id,
+            title="Test post",
+            content="Test content",
+        )
+
+        session.add(post)
+        await session.flush()
+
+        embedding = Embedding(
+            post_id=post_id,
+            model="test-model",
+            dimensions=3,
+            vector=[0.3, 0.2, 0.1],
+        )
+
+        session.add(embedding)
+        await session.commit()
+
+    async with AsyncSessionLocal() as session:
+        result = await get_embedding_for_post(
+            session,
+            post_id,
+        )
+
+        assert result is not None
+        assert result.post_id == post_id
+        assert result.model == "test-model"
+
+
+@pytest.mark.asyncio
+async def test_get_embedding_for_image_returns_none_when_missing():
+    async with AsyncSessionLocal() as session:
+        result = await get_embedding_for_image(
+            session,
+            uuid4(),
+        )
+
+        assert result is None
+
+
+@pytest.mark.asyncio
+async def test_list_image_embeddings_filters_by_model():
+    image_id_one = uuid4()
+    image_id_two = uuid4()
+
+    async with AsyncSessionLocal() as session:
+        image_one = Image(
+            id=image_id_one,
+            source_url="https://example.com/image-one.jpg",
+            filename="image-one.jpg",
+            mime_type="image/jpeg",
+        )
+
+        image_two = Image(
+            id=image_id_two,
+            source_url="https://example.com/image-two.jpg",
+            filename="image-two.jpg",
+            mime_type="image/jpeg",
+        )
+
+        session.add_all([image_one, image_two])
+        await session.flush()
+
+        embedding_one = Embedding(
+            image_id=image_id_one,
+            model="model-a",
+            dimensions=3,
+            vector=[0.1, 0.2, 0.3],
+        )
+
+        embedding_two = Embedding(
+            image_id=image_id_two,
+            model="model-b",
+            dimensions=3,
+            vector=[0.3, 0.2, 0.1],
+        )
+
+        session.add_all([embedding_one, embedding_two])
+        await session.commit()
+
+    async with AsyncSessionLocal() as session:
+        results = await list_image_embeddings(
+            session,
+            model="model-a",
+        )
+
+        assert len(results) == 1
+        assert results[0].image_id == image_id_one
+        assert results[0].model == "model-a"
+
+
+@pytest.mark.asyncio
+async def test_list_image_embeddings_respects_limit():
+    image_ids = [uuid4() for _ in range(3)]
+
+    async with AsyncSessionLocal() as session:
+        images = [
+            Image(
+                id=image_id,
+                source_url=f"https://example.com/{image_id}.jpg",
+                filename=f"{image_id}.jpg",
+                mime_type="image/jpeg",
+            )
+            for image_id in image_ids
+        ]
+
+        session.add_all(images)
+        await session.flush()
+
+        embeddings = [
+            Embedding(
+                image_id=image_id,
+                model="limit-test",
+                dimensions=3,
+                vector=[0.1, 0.2, 0.3],
+            )
+            for image_id in image_ids
+        ]
+
+        session.add_all(embeddings)
+        await session.commit()
+
+    async with AsyncSessionLocal() as session:
+        results = await list_image_embeddings(
+            session,
+            model="limit-test",
+            limit=2,
+        )
+
+        assert len(results) == 2
