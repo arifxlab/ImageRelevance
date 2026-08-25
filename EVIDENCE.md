@@ -270,3 +270,36 @@ Test environment:
 - Windows asyncpg event-loop lifecycle verified.
 
 Status: PASS
+
+## Sprint 6 — Image Embeddings
+
+**Status:** COMPLETE
+
+### Implemented
+
+- Added EmbeddingProvider abstraction.
+- Added embedding-specific provider failure exceptions.
+- Added EmbeddingService.embed_caption().
+- Added validation for empty captions.
+- Added validation for empty provider vectors.
+- Added validation for non-numeric vectors.
+- Added embedding persistence repository support.
+- Added image embedding listing with model filtering.
+- Added pgvector cosine-distance similarity search.
+- Added model filtering to vector search.
+- Added embedding failure propagation.
+
+### Verification
+
+- Embedding repository tests: 8 passed.
+- Embedding service tests: 5 passed.
+- Full regression suite: PASS.
+- PostgreSQL pgvector extension verified: 0.8.6.
+- Python pgvector package verified: 0.5.0.
+
+### Acceptance Evidence
+
+The vector-search test uses the real PostgreSQL/pgvector database and verifies that the nearest image embedding is returned first using cosine distance.
+
+Failure-handling tests verify that empty vectors, invalid vectors, and provider-unavailable errors are rejected or propagated correctly.
+

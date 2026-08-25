@@ -8,3 +8,15 @@ class VisionProviderUnavailableError(VisionProviderError):
 
 class VisionProviderResponseError(VisionProviderError):
     """Raised when the provider returns an unusable response."""
+
+
+class EmbeddingProviderError(Exception):
+    """Base exception for embedding provider failures."""
+
+
+class EmbeddingProviderUnavailableError(EmbeddingProviderError):
+    """Raised when the embedding provider cannot be reached."""
+
+
+class EmbeddingProviderResponseError(EmbeddingProviderError):
+    """Raised when the provider returns an unusable response."""

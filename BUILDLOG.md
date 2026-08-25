@@ -36,3 +36,12 @@ accepted into the project.
 ### Current Status
 
 Sprint 0 is in progress.
+
+## Sprint 6 — Image Embeddings
+
+**Status:** COMPLETE
+
+Implemented image/caption embedding infrastructure, pgvector persistence, cosine similarity search, model filtering, and controlled embedding-provider failure handling.
+
+Verification completed with focused embedding repository/service tests and the complete regression suite.
+

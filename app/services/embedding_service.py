@@ -1,4 +1,5 @@
 from app.providers.embedding import EmbeddingProvider
+from app.providers.errors import EmbeddingProviderResponseError
 
 
 class EmbeddingService:
@@ -12,4 +13,16 @@ class EmbeddingService:
         if not caption.strip():
             raise ValueError("Caption must not be empty.")
 
-        return await self.provider.embed_text(caption)
+        vector = await self.provider.embed_text(caption)
+
+        if not vector:
+            raise EmbeddingProviderResponseError(
+                "Embedding provider returned an empty vector."
+            )
+
+        if not all(isinstance(value, (int, float)) for value in vector):
+            raise EmbeddingProviderResponseError(
+                "Embedding provider returned a non-numeric vector."
+            )
+
+        return [float(value) for value in vector]
