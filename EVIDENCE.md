@@ -90,7 +90,7 @@ PostgreSQL/pgvector, Redis, Celery, and background processing.
 Status: Design requirements completed.
 Implementation begins in Sprint 2 only after this sprint is committed.
 
-## Sprint 2 — Infrastructure Evidence
+## Sprint 2 ï¿½ Infrastructure Evidence
 
 ### FastAPI
 Evidence:
@@ -138,7 +138,7 @@ Evidence:
 Status: Infrastructure requirements completed.
 All Sprint 2 services and checks verified successfully.
 
-## Sprint 3 — Database Verification
+## Sprint 3 ï¿½ Database Verification
 
 ### Migration
 Command:
@@ -181,7 +181,7 @@ Verified:
 
 Status: PASS
 
-## Sprint 5 — Batch Processing
+## Sprint 5 ï¿½ Batch Processing
 
 ### Processing Job State Model
 Implemented:
@@ -271,7 +271,7 @@ Test environment:
 
 Status: PASS
 
-## Sprint 6 — Image Embeddings
+## Sprint 6 ï¿½ Image Embeddings
 
 **Status:** COMPLETE
 
@@ -304,7 +304,7 @@ The vector-search test uses the real PostgreSQL/pgvector database and verifies t
 Failure-handling tests verify that empty vectors, invalid vectors, and provider-unavailable errors are rejected or propagated correctly.
 
 
-## Sprint 7 — Post Embeddings
+## Sprint 7 ï¿½ Post Embeddings
 
 **Status:** COMPLETE
 
@@ -362,7 +362,7 @@ Result:
 
 Status: PASS
 
-## Sprint 8 — Mismatch Guard
+## Sprint 8 ï¿½ Mismatch Guard
 
 **Status:** COMPLETE
 
@@ -418,3 +418,31 @@ false mismatches caused by capitalization.
 The guard returns an explicit human-readable explanation for every rejection.
 
 Status: PASS
+
+## Sprint 9 â€” Recommendation Engine
+
+**Status:** COMPLETE
+
+### Implemented
+
+- Added recommendation service for matching posts to image candidates.
+- Reused PostgreSQL/pgvector cosine-similarity search for semantic ranking.
+- Added model-aware image candidate retrieval.
+- Added image metadata lookup for vision-derived subject/category/confidence.
+- Integrated the deterministic mismatch guard.
+- Added suggestion persistence through the suggestion repository.
+- Added recommendation request/response schemas.
+- Added `POST /posts/{post_id}/recommendations`.
+- Added `GET /posts/{post_id}/recommendations`.
+- Added post existence validation with explicit 404 responses.
+- Added validation for recommendation parameters.
+- Added rejection explanations for semantic, confidence, subject, and category mismatches.
+
+### Verification
+
+Ruff:
+
+```text
+python -m ruff check app\main.py app\api\recommendations.py app\schemas\recommendation.py app\services\recommendation_service.py
+
+All checks passed.
