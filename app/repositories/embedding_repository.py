@@ -25,6 +25,25 @@ async def create_image_embedding(
     return embedding
 
 
+async def create_post_embedding(
+    session: AsyncSession,
+    post_id: UUID,
+    model: str,
+    vector: list[float],
+) -> Embedding:
+    embedding = Embedding(
+        post_id=post_id,
+        model=model,
+        dimensions=len(vector),
+        vector=vector,
+    )
+
+    session.add(embedding)
+    await session.flush()
+
+    return embedding
+
+
 async def get_embedding_for_image(
     session: AsyncSession,
     image_id: UUID,
@@ -64,7 +83,9 @@ async def list_image_embeddings(
     )
 
     if model is not None:
-        statement = statement.where(Embedding.model == model)
+        statement = statement.where(
+            Embedding.model == model
+        )
 
     result = await session.execute(statement)
 
@@ -87,8 +108,44 @@ async def search_similar_images(
     )
 
     if model is not None:
-        statement = statement.where(Embedding.model == model)
+        statement = statement.where(
+            Embedding.model == model
+        )
 
     result = await session.execute(statement)
 
     return list(result.scalars().all())
+
+
+async def search_similar_images_with_scores(
+    session: AsyncSession,
+    query_vector: list[float],
+    model: str | None = None,
+    limit: int = 10,
+) -> list[tuple[Embedding, float]]:
+    distance = Embedding.vector.cosine_distance(query_vector)
+
+    statement = (
+        select(
+            Embedding,
+            distance.label("distance"),
+        )
+        .where(Embedding.image_id.is_not(None))
+        .order_by(distance.asc())
+        .limit(limit)
+    )
+
+    if model is not None:
+        statement = statement.where(
+            Embedding.model == model
+        )
+
+    result = await session.execute(statement)
+
+    candidates: list[tuple[Embedding, float]] = []
+
+    for embedding, cosine_distance in result.all():
+        similarity = 1.0 - float(cosine_distance)
+        candidates.append((embedding, similarity))
+
+    return candidates

@@ -306,3 +306,52 @@ async def test_search_similar_images_returns_nearest_vector_first():
         assert len(results) == 2
         assert results[0].image_id == image_id_one
         assert results[1].image_id == image_id_two
+import pytest
+from uuid import uuid4
+
+from app.db.session import AsyncSessionLocal
+from app.models.post import Post
+from app.repositories.embedding_repository import (
+    create_post_embedding,
+    get_embedding_for_post,
+)
+
+
+@pytest.mark.asyncio
+async def test_create_and_get_post_embedding():
+    post_id = uuid4()
+
+    async with AsyncSessionLocal() as session:
+        post = Post(
+            id=post_id,
+            title="Fox photography",
+            content="A fox walking through a forest.",
+        )
+
+        session.add(post)
+        await session.flush()
+
+        embedding = await create_post_embedding(
+            session,
+            post_id=post_id,
+            model="model-a",
+            vector=[0.1, 0.2, 0.3],
+        )
+
+        await session.commit()
+
+        assert embedding.post_id == post_id
+        assert embedding.model == "model-a"
+        assert embedding.dimensions == 3
+        assert embedding.vector == [0.1, 0.2, 0.3]
+
+    async with AsyncSessionLocal() as session:
+        result = await get_embedding_for_post(
+            session,
+            post_id,
+        )
+
+        assert result is not None
+        assert result.post_id == post_id
+        assert result.model == "model-a"
+        assert result.dimensions == 3
