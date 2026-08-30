@@ -303,3 +303,61 @@ The vector-search test uses the real PostgreSQL/pgvector database and verifies t
 
 Failure-handling tests verify that empty vectors, invalid vectors, and provider-unavailable errors are rejected or propagated correctly.
 
+
+## Sprint 7 — Post Embeddings
+
+**Status:** COMPLETE
+
+### Implemented
+
+- Added EmbeddingService.embed_post().
+- Added post-content validation before embedding generation.
+- Reused the embedding provider abstraction for post embeddings.
+- Added post embedding persistence through the embedding repository.
+- Added post embedding creation with model and vector dimensions.
+- Added retrieval of persisted post embeddings.
+- Added cosine similarity scoring for image candidates.
+- Added ranked candidate retrieval using pgvector cosine distance.
+- Added model filtering during candidate retrieval.
+
+### Verification
+
+- Post embedding service tests: PASS.
+- Post embedding repository tests: 9 passed.
+- Full regression suite: 61 passed.
+- PostgreSQL pgvector extension verified: 0.8.6.
+- Python pgvector package verified: 0.5.0.
+
+### Semantic Matching Evidence
+
+Post embeddings are generated from post content and persisted in PostgreSQL.
+
+Image candidate retrieval uses pgvector cosine distance and converts the
+distance into a similarity score using:
+
+similarity = 1.0 - cosine_distance
+
+Candidates are ordered by cosine distance ascending, ensuring the most
+semantically similar image is ranked first.
+
+### Failure Handling
+
+Embedding generation rejects:
+- Empty post content.
+- Empty provider vectors.
+- Non-numeric provider vectors.
+
+Provider-unavailable errors are propagated without being silently converted
+into successful embeddings.
+
+### Regression Verification
+
+Command:
+
+python -m pytest -q
+
+Result:
+
+61 passed
+
+Status: PASS
