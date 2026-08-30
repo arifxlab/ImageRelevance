@@ -361,3 +361,60 @@ Result:
 61 passed
 
 Status: PASS
+
+## Sprint 8 — Mismatch Guard
+
+**Status:** COMPLETE
+
+### Implemented
+
+- Added deterministic mismatch-guard domain service.
+- Added similarity threshold of  .70.
+- Added vision confidence threshold of  .70.
+- Added case-insensitive subject validation.
+- Added case-insensitive category validation.
+- Added human-readable rejection reasons.
+- Candidates are accepted only when similarity, confidence, subject,
+  and category checks all pass.
+- Low-confidence candidates are rejected.
+- No-confident-match behavior rejects candidates instead of guessing.
+
+### Verification
+
+Command:
+python -m pytest tests\test_mismatch_guard.py -q
+
+Result:
+9 guard tests passed.
+
+Command:
+python -m ruff check app\domain\mismatch_guard.py tests\test_mismatch_guard.py
+
+Result:
+All checks passed.
+
+Command:
+python -m mypy app\domain\mismatch_guard.py
+
+Result:
+Success: no issues found in 1 source file.
+
+Command:
+python -m pytest -q
+
+Result:
+70 passed.
+
+### Acceptance Evidence
+
+The Fox/Wolf rejection test verifies that a high-similarity image classified
+as wolf is rejected when the expected subject is ox.
+
+Low similarity and low vision confidence are independently rejected.
+
+Subject and category comparisons are case-insensitive to avoid unnecessary
+false mismatches caused by capitalization.
+
+The guard returns an explicit human-readable explanation for every rejection.
+
+Status: PASS
