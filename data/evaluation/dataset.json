@@ -1,0 +1,101 @@
+[
+  {
+    "id": "fox-correct",
+    "description": "Fox image correctly matching a fox wildlife post",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.92,
+    "confidence": 0.95,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": true
+  },
+  {
+    "id": "wolf-correct",
+    "description": "Wolf image correctly matching a wolf wildlife post",
+    "expected_subject": "wolf",
+    "expected_category": "wildlife",
+    "similarity": 0.91,
+    "confidence": 0.94,
+    "actual_subject": "wolf",
+    "actual_category": "wildlife",
+    "expected_match": true
+  },
+  {
+    "id": "fox-as-wolf",
+    "description": "Fox image incorrectly presented as a wolf",
+    "expected_subject": "wolf",
+    "expected_category": "wildlife",
+    "similarity": 0.93,
+    "confidence": 0.96,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": false
+  },
+  {
+    "id": "wolf-as-fox",
+    "description": "Wolf image incorrectly presented as a fox",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.92,
+    "confidence": 0.95,
+    "actual_subject": "wolf",
+    "actual_category": "wildlife",
+    "expected_match": false
+  },
+  {
+    "id": "wrong-category",
+    "description": "Fox image with a non-wildlife category",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.90,
+    "confidence": 0.93,
+    "actual_subject": "fox",
+    "actual_category": "vehicle",
+    "expected_match": false
+  },
+  {
+    "id": "low-similarity",
+    "description": "Correct subject and category but insufficient embedding similarity",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.55,
+    "confidence": 0.95,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": false
+  },
+  {
+    "id": "low-confidence",
+    "description": "Correct subject and category but insufficient vision confidence",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.90,
+    "confidence": 0.55,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": false
+  },
+  {
+    "id": "boundary-valid",
+    "description": "Candidate exactly at both configured acceptance thresholds",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.70,
+    "confidence": 0.70,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": true
+  },
+  {
+    "id": "boundary-invalid-similarity",
+    "description": "Candidate just below the similarity threshold",
+    "expected_subject": "fox",
+    "expected_category": "wildlife",
+    "similarity": 0.69,
+    "confidence": 0.90,
+    "actual_subject": "fox",
+    "actual_category": "wildlife",
+    "expected_match": false
+  }
+]

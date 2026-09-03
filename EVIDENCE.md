@@ -543,3 +543,78 @@ Focused review test suite:
 
 ```text
 22 passed
+# Sprint 11 — Evaluation
+
+## 11.1 Labeled Guard Dataset
+
+Created data/evaluation/dataset.json containing 9 deterministic labeled cases covering:
+
+- Correct subject/category matches
+- Subject mismatches
+- Category mismatches
+- Low similarity
+- Low vision confidence
+- Similarity threshold boundary
+- Invalid similarity boundary
+
+## 11.2 Guard Evaluation
+
+Created scripts/evaluate.py to execute the labeled dataset against the production mismatch_guard.
+
+Result:
+
+- Total cases: 9
+- Correct: 9
+- Incorrect: 0
+- Accuracy: 100%
+- Predicted matches: 3
+- True positives: 3
+- False positives: 0
+- False negatives: 0
+
+## 11.3 Ranking Evaluation
+
+Created data/evaluation/ranking_dataset.json with 4 labeled ranking queries.
+
+Created scripts/evaluate_ranking.py to calculate true Precision@1.
+
+Result:
+
+- Total queries: 4
+- Top-1 correct: 3
+- Top-1 incorrect: 1
+- Precision@1: 75%
+
+The incorrect ox-second case is intentionally included as a negative evaluation case to verify that the evaluator detects an incorrect top-ranked result.
+
+## 11.4 Evaluation Regression Tests
+
+Created 	ests/test_evaluation.py covering:
+
+- Dataset loading
+- Guard evaluation correctness
+- Guard precision calculation
+- False-positive detection
+- Ranking dataset loading
+- Precision@1 calculation
+- Incorrect top-1 detection
+
+Focused evaluation suite:
+
+9 passed
+
+Full regression suite:
+
+126 passed
+
+## 11.5 Quality Verification
+
+Sprint 11 evaluation files were verified with:
+
+- Ruff check: clean
+- Ruff format check: clean
+- pytest evaluation suite: 9 passed
+- Full pytest regression suite: 126 passed
+
+The evaluation metrics are based on small deterministic labeled fixtures and are intended to validate system behavior and regression detection rather than represent production-scale model accuracy.
+

@@ -72,3 +72,31 @@ Focused review suite:
 
 ```text
 22 passed
+# Sprint 11 — Evaluation
+
+Implemented the evaluation layer for Image Relevance & Auto-Tagging.
+
+Completed:
+
+- Added a 9-case labeled mismatch-guard evaluation dataset.
+- Added a production guard evaluation script.
+- Added false-positive and false-negative analysis.
+- Added a 4-query labeled ranking dataset.
+- Added a true Precision@1 ranking evaluator.
+- Added evaluation regression tests.
+- Added README evaluation metrics and commands.
+- Verified Sprint 11 evaluation behavior and quality gates.
+
+Results:
+
+- Guard evaluation: 9/9 correct, 100% accuracy.
+- Guard false positives: 0.
+- Guard false negatives: 0.
+- Ranking Precision@1: 75% (3/4).
+- Evaluation tests: 9 passed.
+- Full regression suite: 126 passed.
+- Sprint 11 Ruff checks: clean.
+- Sprint 11 formatting checks: clean.
+
+The ranking dataset intentionally contains one negative case so the evaluator demonstrates detection of an incorrect top-ranked recommendation.
+

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "fox-ranking",
+    "description": "Fox post where the relevant fox image is ranked first",
+    "expected_image": "fox.jpg",
+    "candidates": [
+      {
+        "image": "fox.jpg",
+        "relevant": true
+      },
+      {
+        "image": "wolf.jpg",
+        "relevant": false
+      },
+      {
+        "image": "car.jpg",
+        "relevant": false
+      }
+    ]
+  },
+  {
+    "id": "wolf-ranking",
+    "description": "Wolf post where the relevant wolf image is ranked first",
+    "expected_image": "wolf.jpg",
+    "candidates": [
+      {
+        "image": "wolf.jpg",
+        "relevant": true
+      },
+      {
+        "image": "fox.jpg",
+        "relevant": false
+      },
+      {
+        "image": "car.jpg",
+        "relevant": false
+      }
+    ]
+  },
+  {
+    "id": "vehicle-ranking",
+    "description": "Vehicle post where the relevant vehicle image is ranked first",
+    "expected_image": "car.jpg",
+    "candidates": [
+      {
+        "image": "car.jpg",
+        "relevant": true
+      },
+      {
+        "image": "fox.jpg",
+        "relevant": false
+      },
+      {
+        "image": "wolf.jpg",
+        "relevant": false
+      }
+    ]
+  },
+  {
+    "id": "fox-second",
+    "description": "Negative ranking case where the relevant fox image is not ranked first",
+    "expected_image": "fox.jpg",
+    "candidates": [
+      {
+        "image": "wolf.jpg",
+        "relevant": false
+      },
+      {
+        "image": "fox.jpg",
+        "relevant": true
+      },
+      {
+        "image": "car.jpg",
+        "relevant": false
+      }
+    ]
+  }
+]
