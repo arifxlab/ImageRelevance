@@ -37,7 +37,7 @@ accepted into the project.
 
 Sprint 0 is in progress.
 
-## Sprint 6 — Image Embeddings
+## Sprint 6 ï¿½ Image Embeddings
 
 **Status:** COMPLETE
 
@@ -45,3 +45,30 @@ Implemented image/caption embedding infrastructure, pgvector persistence, cosine
 
 Verification completed with focused embedding repository/service tests and the complete regression suite.
 
+## Sprint 10 â€” Human Review
+
+**Status:** COMPLETE
+
+Implemented the human review workflow for recommendation suggestions.
+
+### Completed
+
+- Added deterministic suggestion review state transitions.
+- Added PostgreSQL review repository.
+- Added human review service.
+- Added `POST /suggestions/{suggestion_id}/review` API.
+- Added approval and rejection handling.
+- Added invalid transition protection.
+- Added missing suggestion handling.
+- Added optional reviewer reason support.
+- Added persistent review audit records.
+- Registered the review router in FastAPI.
+- Verified the review endpoint through OpenAPI.
+- Added focused review tests.
+
+### Verification
+
+Focused review suite:
+
+```text
+22 passed

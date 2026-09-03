@@ -8,10 +8,10 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = True
 
-    database_url: str
-    redis_url: str
-    celery_broker_url: str
-    celery_result_backend: str
+    database_url: str = ""
+    redis_url: str = ""
+    celery_broker_url: str = ""
+    celery_result_backend: str = ""
 
     ai_provider: str = "gemini"
     ai_api_key: str = ""

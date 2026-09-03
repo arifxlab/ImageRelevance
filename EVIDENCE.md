@@ -446,3 +446,100 @@ Ruff:
 python -m ruff check app\main.py app\api\recommendations.py app\schemas\recommendation.py app\services\recommendation_service.py
 
 All checks passed.
+
+## Sprint 10 — Human Review
+
+**Status:** COMPLETE
+
+### Review State Machine
+
+Implemented deterministic suggestion review states:
+
+- `pending`
+- `approved`
+- `rejected`
+
+Allowed transitions:
+
+- pending → approved
+- pending → rejected
+
+Terminal-state protection:
+
+- approved → rejected is rejected
+- rejected → approved is rejected
+- approved and rejected remain terminal
+
+### Review Repository
+
+Implemented PostgreSQL persistence for human review records.
+
+Repository operations:
+
+- Create review
+- Retrieve review by ID
+- List reviews for a suggestion
+- Configurable result limits
+
+### Review Service
+
+Implemented human review application service.
+
+Evidence:
+
+- Existing suggestions can be approved.
+- Existing suggestions can be rejected.
+- Missing suggestions return a controlled error.
+- Invalid state transitions are rejected.
+- Successful decisions update suggestion status.
+- Successful decisions create an associated review audit record.
+
+### Review API
+
+Added:
+
+`POST /suggestions/{suggestion_id}/review`
+
+Request supports:
+
+- Decision
+- Optional reviewer reason
+
+Response includes:
+
+- Suggestion ID
+- Updated suggestion status
+- Review ID
+- Review decision
+- Review reason
+
+HTTP behavior:
+
+- `200` for successful approval/rejection.
+- `404` when the suggestion does not exist.
+- `409` for invalid state transitions.
+- `422` for invalid decision values.
+
+### Audit Trail
+
+Verified through an API integration test that a human review decision creates
+a persistent PostgreSQL `reviews` record containing:
+
+- Suggestion ID
+- Decision
+- Reviewer reason
+
+### API Registration
+
+OpenAPI verification confirmed:
+
+`/suggestions/{suggestion_id}/review`
+
+is registered in the FastAPI application.
+
+### Verification
+
+Focused review test suite:
+
+```text
+22 passed
