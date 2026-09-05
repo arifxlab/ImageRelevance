@@ -144,3 +144,43 @@ async def test_review_suggestion_requires_existing_suggestion():
                 suggestion_id=uuid4(),
                 decision=SuggestionStatus.APPROVED,
             )
+
+
+
+@pytest.mark.asyncio
+async def test_review_suggestion_rolls_back_status_change_when_review_creation_fails():
+    async with AsyncSessionLocal() as session:
+        suggestion = await create_test_suggestion(session)
+        suggestion_id = suggestion.id
+        await session.commit()
+
+    async with AsyncSessionLocal() as session:
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            async def failing_create_review(*args, **kwargs):
+                raise RuntimeError("review persistence failed")
+
+            monkeypatch.setattr(
+                "app.services.review_service.create_review",
+                failing_create_review,
+            )
+
+            with pytest.raises(
+                RuntimeError,
+                match="review persistence failed",
+            ):
+                await review_suggestion(
+                    session=session,
+                    suggestion_id=suggestion_id,
+                    decision=SuggestionStatus.APPROVED,
+                    reason="This should roll back.",
+                )
+
+            await session.rollback()
+
+        persisted = await session.get(
+            Suggestion,
+            suggestion_id,
+        )
+
+        assert persisted is not None
+        assert persisted.status == "pending"

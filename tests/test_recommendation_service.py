@@ -1,5 +1,6 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.embedding import Embedding
@@ -236,3 +237,89 @@ async def test_generate_recommendations_requires_post_embedding():
                 expected_category="animal",
                 model="missing-model",
             )
+
+@pytest.mark.asyncio
+async def test_generate_recommendations_rolls_back_when_suggestion_creation_fails():
+    post_id = uuid4()
+    image_id = uuid4()
+
+    async with AsyncSessionLocal() as session:
+        session.add(
+            Post(
+                id=post_id,
+                title="Rollback test",
+                content="A fox for rollback testing.",
+            )
+        )
+
+        session.add(
+            Image(
+                id=image_id,
+                source_url="https://example.com/rollback.jpg",
+                filename="rollback.jpg",
+                mime_type="image/jpeg",
+            )
+        )
+
+        await session.flush()
+
+        session.add_all(
+            [
+                Embedding(
+                    post_id=post_id,
+                    model="recommendation-test-rollback",
+                    dimensions=3,
+                    vector=[1.0, 0.0, 0.0],
+                ),
+                Embedding(
+                    image_id=image_id,
+                    model="recommendation-test-rollback",
+                    dimensions=3,
+                    vector=[1.0, 0.0, 0.0],
+                ),
+                ImageMetadata(
+                    image_id=image_id,
+                    subject="fox",
+                    category="animal",
+                    attributes="fur",
+                    caption="A fox.",
+                    confidence=0.95,
+                ),
+            ]
+        )
+
+        await session.commit()
+
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            async def failing_create_suggestion(*args, **kwargs):
+                raise RuntimeError("suggestion persistence failed")
+
+            monkeypatch.setattr(
+                "app.services.recommendation_service.create_suggestion",
+                failing_create_suggestion,
+            )
+
+            with pytest.raises(
+                RuntimeError,
+                match="suggestion persistence failed",
+            ):
+                await generate_recommendations(
+                    session,
+                    post_id=post_id,
+                    expected_subject="fox",
+                    expected_category="animal",
+                    model="recommendation-test-rollback",
+                )
+
+            await session.rollback()
+
+        from app.repositories.suggestion_repository import (
+            list_suggestions_for_post,
+        )
+
+        suggestions = await list_suggestions_for_post(
+            session,
+            post_id,
+        )
+
+        assert suggestions == []

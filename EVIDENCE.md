@@ -618,3 +618,145 @@ Sprint 11 evaluation files were verified with:
 
 The evaluation metrics are based on small deterministic labeled fixtures and are intended to validate system behavior and regression detection rather than represent production-scale model accuracy.
 
+
+# Sprint 12 — Hardening
+
+## 12.1 Input Validation
+
+Hardened API request validation using Pydantic constraints.
+
+Verified:
+
+- Job idempotency key must be 1–255 characters
+- Job total_items must be greater than 0
+- Post title must be 1–255 characters
+- Post content must be non-empty
+- Recommendation expected_subject must be non-empty and <=255 characters
+- Recommendation expected_category must be non-empty and <=100 characters
+- Recommendation model must be non-empty and <=255 characters
+- Recommendation limit must be between 1 and 100
+- Review reason is limited to 2000 characters
+
+Invalid requests return HTTP 422 validation responses.
+
+## 12.2 API Edge Cases
+
+Added regression coverage for:
+
+- Missing resources returning HTTP 404
+- Invalid pagination/recommendation limits
+- Boundary-length post titles
+- Empty request fields
+- Oversized idempotency keys
+- Internal service failures returning safe HTTP 500 responses
+
+Focused API hardening suite:
+
+26 passed
+
+## 12.3 Transaction Safety
+
+Hardened transaction boundaries for recommendation generation and worker processing.
+
+Recommendation generation now rolls back the SQLAlchemy session when suggestion creation fails.
+
+Worker processing rolls back failed transactions before applying retry/failure handling.
+
+Review service rollback behavior was regression-tested to ensure a failed review creation does not leave the suggestion in an unintended state.
+
+## 12.4 Idempotency and Duplicate Protection
+
+Processing jobs use a unique database constraint on idempotency_key.
+
+The job creation service:
+
+- Returns the existing job for a repeated idempotency key
+- Handles concurrent duplicate insertion through IntegrityError recovery
+- Prevents duplicate processing-job records
+
+Existing idempotency regression tests remain passing.
+
+## 12.5 Worker Failure Handling
+
+Hardened Celery processing failure behavior.
+
+Verified:
+
+- Retryable processing failures are retried
+- Maximum retries are enforced
+- Exhausted retries persist a safe failure message
+- Internal exception details are not exposed through persisted job errors
+- Missing jobs do not trigger retries
+- Malformed job IDs do not trigger retries
+- Successful jobs persist completed state
+
+Focused worker suite:
+
+7 passed
+
+## 12.6 Security Review
+
+Performed a source-level security audit covering:
+
+- Hardcoded secrets
+- API keys and passwords
+- Debug configuration
+- CORS configuration
+- SQL execution patterns
+- Exception logging
+- Internal error exposure
+
+No hardcoded application secrets were identified.
+
+SQL access uses SQLAlchemy query construction or a fixed health-check query.
+
+No CORS middleware is currently configured.
+
+Production-safe debug default was changed from True to False in application configuration. Development environments may explicitly override this through .env configuration.
+
+Internal exception details are logged server-side while safe generic messages are returned through hardened API paths.
+
+## 12.7 Hardening Regression Tests
+
+Added and expanded tests for:
+
+- Job API validation and failure handling
+- Post API boundary validation
+- Recommendation API validation
+- Recommendation transaction rollback
+- Worker malformed-ID handling
+- Worker exhausted-retry safe failure persistence
+- Review transaction rollback
+
+Full regression suite:
+
+142 passed
+
+## 12.8 Quality Gates
+
+Sprint 12 hardening was verified with:
+
+- Ruff check: clean
+- Ruff format check: clean
+- Mypy: no issues found
+- Full pytest regression: 142 passed
+
+A minimal mypy.ini was added with ignore_missing_imports enabled for third-party dependencies without type metadata, such as Celery. Application code remains subject to mypy checking.
+
+## 12.9 Sprint 12 Status
+
+Hardening requirements verified:
+
+- Input validation: complete
+- Error handling: complete
+- Transaction safety: complete
+- Idempotency / duplicate protection: complete
+- API edge cases: complete
+- Worker failure handling: complete
+- Security review: complete
+- Hardening tests: complete
+- Quality gates: complete
+- Documentation: complete
+
+Sprint 12 hardening is complete pending final Git commit verification.
+

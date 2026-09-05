@@ -10,6 +10,7 @@ from app.domain.job import JobStatus
 from app.models.job import ProcessingJob
 from app.workers.errors import RetryableProcessingError
 from app.workers.processing import (
+    SAFE_FAILURE_MESSAGE,
     _process_batch,
     process_batch,
 )
@@ -115,9 +116,9 @@ def test_process_batch_does_not_retry_missing_job():
         mock_retry.assert_not_called()
 
 
-def test_process_batch_persists_failure_state_after_retries_exhausted():
+def test_process_batch_persists_safe_failure_after_retries_exhausted():
     job_id = uuid4()
-    error_message = "vision provider unavailable"
+    internal_error = "vision provider unavailable"
 
     async def create_job():
         async with AsyncSessionLocal() as session:
@@ -137,17 +138,16 @@ def test_process_batch_persists_failure_state_after_retries_exhausted():
 
     with patch(
         "app.workers.processing._process_batch",
-        side_effect=RetryableProcessingError(error_message),
+        side_effect=RetryableProcessingError(internal_error),
     ), patch.object(
         process_batch.request,
         "retries",
         3,
+    ), pytest.raises(
+        RetryableProcessingError,
+        match=internal_error,
     ):
-        with pytest.raises(
-            RetryableProcessingError,
-            match=error_message,
-        ):
-            process_batch.run(str(job_id))
+        process_batch.run(str(job_id))
 
     async def verify_failed_job():
         async with AsyncSessionLocal() as session:
@@ -155,7 +155,24 @@ def test_process_batch_persists_failure_state_after_retries_exhausted():
 
             assert persisted is not None
             assert persisted.status == JobStatus.FAILED.value
-            assert persisted.error_message == error_message
+            assert persisted.error_message == SAFE_FAILURE_MESSAGE
+            assert internal_error not in persisted.error_message
             assert persisted.failed_items == 3
 
     asyncio.run(verify_failed_job())
+
+
+def test_process_batch_does_not_retry_malformed_job_id():
+    malformed_job_id = "not-a-valid-uuid"
+
+    with patch.object(
+        process_batch,
+        "retry",
+    ) as mock_retry:
+        with pytest.raises(
+            ValueError,
+            match="badly formed hexadecimal UUID string",
+        ):
+            process_batch.run(malformed_job_id)
+
+        mock_retry.assert_not_called()

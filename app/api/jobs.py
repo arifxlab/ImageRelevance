@@ -1,3 +1,5 @@
+import logging
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -8,6 +10,9 @@ from app.repositories.job_repository import get_job as repository_get_job
 from app.schemas.job import CreateJobRequest, JobResponse
 from app.services.job_creation import create_or_get_job
 from app.services.job_dispatch import dispatch_processing_job
+from app.services.job_service import fail_job
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -15,6 +20,9 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 async def get_session():
     async with AsyncSessionLocal() as session:
         yield session
+
+
+SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 
 
 def to_job_response(job) -> JobResponse:
@@ -37,7 +45,7 @@ def to_job_response(job) -> JobResponse:
 )
 async def create_job(
     payload: CreateJobRequest,
-    session: AsyncSession = Depends(get_session),
+    session: SessionDependency,
 ) -> JobResponse:
     try:
         job, created = await create_or_get_job(
@@ -47,14 +55,35 @@ async def create_job(
         )
 
         if created:
-            dispatch_processing_job(job.id)
+            try:
+                dispatch_processing_job(job.id)
+            except Exception:
+                logger.exception(
+                    "Failed to dispatch processing job %s",
+                    job.id,
+                )
 
-    except Exception as exc:
+                fail_job(
+                    job,
+                    error_message="Processing job dispatch failed.",
+                )
+                await session.commit()
+
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Internal server error.",
+                ) from None
+
+    except HTTPException:
+        raise
+
+    except Exception:
         await session.rollback()
+        logger.exception("Failed to create processing job")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
-        ) from exc
+            detail="Internal server error.",
+        ) from None
 
     return to_job_response(job)
 
@@ -65,7 +94,7 @@ async def create_job(
 )
 async def get_job(
     job_id: UUID,
-    session: AsyncSession = Depends(get_session),
+    session: SessionDependency,
 ) -> JobResponse:
     job = await repository_get_job(session, job_id)
 

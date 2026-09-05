@@ -147,3 +147,71 @@ async def test_create_post_rejects_empty_content():
         )
 
     assert response.status_code == 422
+
+@pytest.mark.asyncio
+async def test_create_post_hides_internal_error(monkeypatch):
+    async def failing_create_post(*args, **kwargs):
+        raise RuntimeError(
+            "SECRET_DATABASE_PASSWORD_OR_INTERNAL_DETAILS"
+        )
+
+    monkeypatch.setattr(
+        "app.api.posts.create_post",
+        failing_create_post,
+    )
+
+    transport = ASGITransport(app=app)
+
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+    ) as client:
+        response = await client.post(
+            "/posts",
+            json={
+                "title": "Internal Error Test",
+                "content": "This should not expose internals.",
+            },
+        )
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Internal server error."
+    assert "SECRET_DATABASE_PASSWORD" not in response.text
+@pytest.mark.asyncio
+async def test_create_post_accepts_maximum_title_length():
+    transport = ASGITransport(app=app)
+    title = "x" * 255
+
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+    ) as client:
+        response = await client.post(
+            "/posts",
+            json={
+                "title": title,
+                "content": "Valid content.",
+            },
+        )
+
+    assert response.status_code == 201
+    assert response.json()["title"] == title
+
+
+@pytest.mark.asyncio
+async def test_create_post_rejects_oversized_title():
+    transport = ASGITransport(app=app)
+
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+    ) as client:
+        response = await client.post(
+            "/posts",
+            json={
+                "title": "x" * 256,
+                "content": "Valid content.",
+            },
+        )
+
+    assert response.status_code == 422

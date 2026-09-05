@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "flyrank-capstone-image-relevance"
     app_env: str = "development"
-    debug: bool = True
+    debug: bool = False
 
     database_url: str = ""
     redis_url: str = ""
@@ -34,3 +34,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+

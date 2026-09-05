@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 from uuid import UUID
 
@@ -7,6 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import AsyncSessionLocal
 from app.repositories.post_repository import create_post, get_post, list_posts
 from app.schemas.post import CreatePostRequest, PostResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -47,12 +50,13 @@ async def create_post_endpoint(
         await session.commit()
         await session.refresh(post)
 
-    except Exception as exc:
+    except Exception:
         await session.rollback()
+        logger.exception("Failed to create post")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
-        ) from exc
+            detail="Internal server error.",
+        ) from None
 
     return to_post_response(post)
 

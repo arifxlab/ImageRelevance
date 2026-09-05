@@ -100,3 +100,41 @@ Results:
 
 The ranking dataset intentionally contains one negative case so the evaluator demonstrates detection of an incorrect top-ranked recommendation.
 
+
+# Sprint 12 — Hardening
+
+## Hardening Work
+
+Sprint 12 focused on production hardening across validation, error handling, transactions, idempotency, workers, security, and regression coverage.
+
+### Completed
+
+- Added API input validation and boundary tests.
+- Hardened API error handling and safe internal-error responses.
+- Added recommendation transaction rollback protection.
+- Hardened worker transaction and retry failure handling.
+- Verified processing-job idempotency and duplicate protection.
+- Added recommendation API edge-case tests.
+- Added worker malformed-ID and exhausted-retry tests.
+- Added review transaction rollback regression coverage.
+- Changed the application debug default to False.
+- Performed a source-level security review.
+- Added minimal mypy configuration for untyped third-party dependencies.
+
+## Verification
+
+- Focused API hardening tests: 26 passed
+- Worker tests: 7 passed
+- Full regression suite: 142 passed
+- Ruff check: clean
+- Ruff format check: clean
+- Mypy: no issues found
+
+## Outcome
+
+Sprint 12 hardening requirements are complete.
+
+The project now has stronger validation, transaction safety, failure handling, duplicate protection, security defaults, and automated regression coverage.
+
+Next sprint: Sprint 13 — Documentation.
+

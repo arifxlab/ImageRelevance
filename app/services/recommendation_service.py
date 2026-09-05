@@ -41,55 +41,60 @@ async def generate_recommendations(
 
     suggestions = []
 
-    for image_embedding, similarity in candidates:
-        if image_embedding.image_id is None:
-            continue
+    try:
+        for image_embedding, similarity in candidates:
+            if image_embedding.image_id is None:
+                continue
 
-        metadata = await get_image_metadata(
-            session,
-            image_embedding.image_id,
-        )
+            metadata = await get_image_metadata(
+                session,
+                image_embedding.image_id,
+            )
 
-        if metadata is None:
-            continue
+            if metadata is None:
+                continue
 
-        attributes = [
-            item.strip()
-            for item in metadata.attributes.split(",")
-            if item.strip()
-        ]
+            attributes = [
+                item.strip()
+                for item in metadata.attributes.split(",")
+                if item.strip()
+            ]
 
-        analysis = VisionAnalysis(
-            subject=metadata.subject,
-            category=metadata.category,
-            attributes=attributes,
-            caption=metadata.caption,
-            confidence=metadata.confidence,
-            tags=[],
-        )
+            analysis = VisionAnalysis(
+                subject=metadata.subject,
+                category=metadata.category,
+                attributes=attributes,
+                caption=metadata.caption,
+                confidence=metadata.confidence,
+                tags=[],
+            )
 
-        guard_result = evaluate_candidate(
-            similarity=similarity,
-            image_analysis=analysis,
-            expected_subject=expected_subject,
-            expected_category=expected_category,
-        )
+            guard_result = evaluate_candidate(
+                similarity=similarity,
+                image_analysis=analysis,
+                expected_subject=expected_subject,
+                expected_category=expected_category,
+            )
 
-        suggestion = await create_suggestion(
-            session,
-            post_id=post_id,
-            image_id=image_embedding.image_id,
-            similarity=similarity,
-            decision=(
-                "accepted"
-                if guard_result.accepted
-                else "rejected"
-            ),
-            explanation=guard_result.reason,
-        )
+            suggestion = await create_suggestion(
+                session,
+                post_id=post_id,
+                image_id=image_embedding.image_id,
+                similarity=similarity,
+                decision=(
+                    "accepted"
+                    if guard_result.accepted
+                    else "rejected"
+                ),
+                explanation=guard_result.reason,
+            )
 
-        suggestions.append(suggestion)
+            suggestions.append(suggestion)
 
-    await session.commit()
+        await session.commit()
+
+    except Exception:
+        await session.rollback()
+        raise
 
     return suggestions

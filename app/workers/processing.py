@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from uuid import UUID
 
 from celery import Task
@@ -12,6 +13,10 @@ from app.services.job_service import (
 )
 from app.workers.celery_app import celery_app
 from app.workers.errors import RetryableProcessingError
+
+logger = logging.getLogger(__name__)
+
+SAFE_FAILURE_MESSAGE = "Processing job failed after retries."
 
 
 class ProcessingTask(Task):
@@ -42,12 +47,19 @@ async def _process_batch(job_id: str) -> dict[str, object]:
         except Exception as exc:
             await session.rollback()
 
+            logger.exception(
+                "Processing job %s failed during execution",
+                job_id,
+            )
+
             job = await session.get(ProcessingJob, job_uuid)
 
             if job is None:
                 raise
 
-            raise RetryableProcessingError(str(exc)) from exc
+            raise RetryableProcessingError(
+                SAFE_FAILURE_MESSAGE
+            ) from exc
 
         return {
             "job_id": str(job.id),
@@ -100,11 +112,17 @@ def process_batch(
         raise
 
     except RetryableProcessingError as exc:
+        logger.error(
+            "Retryable processing failure for job %s: %s",
+            job_id,
+            exc,
+        )
+
         if self.request.retries >= self.max_retries:
             asyncio.run(
                 _mark_job_failed(
                     job_id,
-                    str(exc),
+                    SAFE_FAILURE_MESSAGE,
                 )
             )
             raise
