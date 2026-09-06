@@ -1,4 +1,4 @@
-# Sprint 6 Evidence — Image Embeddings
+# Sprint 6 Evidence â€” Image Embeddings
 
 ## Status
 

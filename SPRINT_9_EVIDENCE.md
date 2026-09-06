@@ -1,8 +1,8 @@
-# Sprint 9 Evidence — Matching API
+# Sprint 9 Evidence â€” Matching API
 
 ## Status
 
-Sprint 9 — MATCHING API: COMPLETE
+Sprint 9 â€” MATCHING API: COMPLETE
 
 ## Verified Requirements
 

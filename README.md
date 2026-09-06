@@ -1,10 +1,10 @@
-# FlyRank Capstone — Image Relevance & Auto-Tagging
+ï»¿# FlyRank Capstone â€” Image Relevance & Auto-Tagging
 
 AI Image Understanding & Content Matching Engine.
 
 ## Status
 
-Sprint 11 — Evaluation complete.
+Sprint 15 - Final audit in progress.
 
 ## Purpose
 
