@@ -1,10 +1,10 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.image import Image
 from app.models.post import Post
-from app.models.suggestion import Suggestion
 from app.repositories.suggestion_repository import (
     create_suggestion,
     get_suggestion,

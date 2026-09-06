@@ -1,5 +1,6 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.image import Image

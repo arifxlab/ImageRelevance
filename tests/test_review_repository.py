@@ -59,9 +59,7 @@ async def test_create_review_persists_review():
         assert review.id is not None
         assert review.suggestion_id == suggestion.id
         assert review.decision == "approved"
-        assert review.reason == (
-            "Human reviewer confirmed the image is relevant."
-        )
+        assert review.reason == ("Human reviewer confirmed the image is relevant.")
 
 
 @pytest.mark.asyncio

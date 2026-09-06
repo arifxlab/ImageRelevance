@@ -128,4 +128,3 @@ async def test_generate_recommendations_returns_404_for_missing_post():
 
     assert response.status_code == 404
     assert response.json()["detail"] == f"Post not found: {post_id}"
-

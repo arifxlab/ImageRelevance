@@ -11,9 +11,7 @@ async def get_image_metadata(
     image_id: UUID,
 ) -> ImageMetadata | None:
     result = await session.execute(
-        select(ImageMetadata).where(
-            ImageMetadata.image_id == image_id
-        )
+        select(ImageMetadata).where(ImageMetadata.image_id == image_id)
     )
 
     return result.scalar_one_or_none()

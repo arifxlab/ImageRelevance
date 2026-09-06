@@ -49,9 +49,7 @@ async def get_embedding_for_image(
     image_id: UUID,
 ) -> Embedding | None:
     result = await session.execute(
-        select(Embedding).where(
-            Embedding.image_id == image_id
-        )
+        select(Embedding).where(Embedding.image_id == image_id)
     )
 
     return result.scalar_one_or_none()
@@ -62,9 +60,7 @@ async def get_embedding_for_post(
     post_id: UUID,
 ) -> Embedding | None:
     result = await session.execute(
-        select(Embedding).where(
-            Embedding.post_id == post_id
-        )
+        select(Embedding).where(Embedding.post_id == post_id)
     )
 
     return result.scalar_one_or_none()
@@ -83,9 +79,7 @@ async def list_image_embeddings(
     )
 
     if model is not None:
-        statement = statement.where(
-            Embedding.model == model
-        )
+        statement = statement.where(Embedding.model == model)
 
     result = await session.execute(statement)
 
@@ -108,9 +102,7 @@ async def search_similar_images(
     )
 
     if model is not None:
-        statement = statement.where(
-            Embedding.model == model
-        )
+        statement = statement.where(Embedding.model == model)
 
     result = await session.execute(statement)
 
@@ -136,9 +128,7 @@ async def search_similar_images_with_scores(
     )
 
     if model is not None:
-        statement = statement.where(
-            Embedding.model == model
-        )
+        statement = statement.where(Embedding.model == model)
 
     result = await session.execute(statement)
 

@@ -1,5 +1,6 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.embedding import Embedding
@@ -187,6 +188,7 @@ async def test_list_image_embeddings_respects_limit():
 
         assert len(results) == 2
 
+
 @pytest.mark.asyncio
 async def test_create_image_embedding_persists_vector():
     image_id = uuid4()
@@ -254,7 +256,6 @@ async def test_create_image_embedding_can_be_read_back():
         assert result.vector == [0.4, 0.5, 0.6]
 
 
-
 @pytest.mark.asyncio
 async def test_search_similar_images_returns_nearest_vector_first():
     image_id_one = uuid4()
@@ -306,14 +307,12 @@ async def test_search_similar_images_returns_nearest_vector_first():
         assert len(results) == 2
         assert results[0].image_id == image_id_one
         assert results[1].image_id == image_id_two
-import pytest
-from uuid import uuid4
 
-from app.db.session import AsyncSessionLocal
-from app.models.post import Post
+
+import pytest
+
 from app.repositories.embedding_repository import (
     create_post_embedding,
-    get_embedding_for_post,
 )
 
 

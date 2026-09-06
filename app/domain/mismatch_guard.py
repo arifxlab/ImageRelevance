@@ -39,10 +39,7 @@ def evaluate_candidate(
             ),
         )
 
-    if (
-        image_analysis.subject.strip().casefold()
-        != expected_subject.strip().casefold()
-    ):
+    if image_analysis.subject.strip().casefold() != expected_subject.strip().casefold():
         return GuardResult(
             accepted=False,
             reason=(

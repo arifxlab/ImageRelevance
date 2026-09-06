@@ -4,8 +4,7 @@ import pytest_asyncio
 from sqlalchemy import text
 
 os.environ["DATABASE_URL"] = (
-    "postgresql+asyncpg://postgres:postgres"
-    "@localhost:5432/image_relevance_test"
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/image_relevance_test"
 )
 
 

@@ -115,18 +115,15 @@ async def test_get_missing_job_returns_404():
         transport=transport,
         base_url="http://test",
     ) as client:
-        response = await client.get(
-            "/jobs/00000000-0000-0000-0000-000000000000"
-        )
+        response = await client.get("/jobs/00000000-0000-0000-0000-000000000000")
 
     assert response.status_code == 404
+
 
 @pytest.mark.asyncio
 async def test_create_job_hides_internal_error(monkeypatch):
     async def failing_create_or_get_job(*args, **kwargs):
-        raise RuntimeError(
-            "SECRET_DATABASE_PASSWORD_OR_INTERNAL_DETAILS"
-        )
+        raise RuntimeError("SECRET_DATABASE_PASSWORD_OR_INTERNAL_DETAILS")
 
     monkeypatch.setattr(
         "app.api.jobs.create_or_get_job",
@@ -151,12 +148,11 @@ async def test_create_job_hides_internal_error(monkeypatch):
     assert response.json()["detail"] == "Internal server error."
     assert "SECRET_DATABASE_PASSWORD" not in response.text
 
+
 @pytest.mark.asyncio
 async def test_create_job_handles_dispatch_failure(monkeypatch):
     def failing_dispatch(job_id):
-        raise RuntimeError(
-            "CELERY_BROKER_INTERNAL_FAILURE"
-        )
+        raise RuntimeError("CELERY_BROKER_INTERNAL_FAILURE")
 
     monkeypatch.setattr(
         "app.api.jobs.dispatch_processing_job",
@@ -193,6 +189,7 @@ async def test_create_job_handles_dispatch_failure(monkeypatch):
         assert job is not None
         assert job.status == "failed"
         assert job.error_message == "Processing job dispatch failed."
+
 
 @pytest.mark.asyncio
 async def test_create_job_rejects_zero_total_items():

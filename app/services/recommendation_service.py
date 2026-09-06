@@ -28,9 +28,7 @@ async def generate_recommendations(
     )
 
     if post_embedding is None:
-        raise ValueError(
-            f"Post embedding not found: {post_id}"
-        )
+        raise ValueError(f"Post embedding not found: {post_id}")
 
     candidates = await search_similar_images_with_scores(
         session,
@@ -55,9 +53,7 @@ async def generate_recommendations(
                 continue
 
             attributes = [
-                item.strip()
-                for item in metadata.attributes.split(",")
-                if item.strip()
+                item.strip() for item in metadata.attributes.split(",") if item.strip()
             ]
 
             analysis = VisionAnalysis(
@@ -81,11 +77,7 @@ async def generate_recommendations(
                 post_id=post_id,
                 image_id=image_embedding.image_id,
                 similarity=similarity,
-                decision=(
-                    "accepted"
-                    if guard_result.accepted
-                    else "rejected"
-                ),
+                decision=("accepted" if guard_result.accepted else "rejected"),
                 explanation=guard_result.reason,
             )
 

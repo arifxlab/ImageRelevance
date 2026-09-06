@@ -26,8 +26,7 @@ def transition(
 ) -> SuggestionStatus:
     if not can_transition(current, target):
         raise ValueError(
-            f"Invalid suggestion state transition: "
-            f"{current.value} -> {target.value}"
+            f"Invalid suggestion state transition: {current.value} -> {target.value}"
         )
 
     return target

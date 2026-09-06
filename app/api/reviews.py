@@ -54,9 +54,7 @@ async def review_suggestion_endpoint(
                 detail=message,
             ) from exc
 
-        if message.startswith(
-            "Invalid suggestion state transition"
-        ):
+        if message.startswith("Invalid suggestion state transition"):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=message,

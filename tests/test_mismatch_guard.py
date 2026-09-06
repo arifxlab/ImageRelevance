@@ -1,4 +1,3 @@
-
 from app.domain.mismatch_guard import evaluate_candidate
 from app.schemas.vision import VisionAnalysis
 

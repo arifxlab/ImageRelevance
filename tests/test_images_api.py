@@ -83,10 +83,7 @@ async def test_list_images_returns_images(
     assert data["count"] == 2
     assert len(data["items"]) == 2
 
-    returned_ids = {
-        item["id"]
-        for item in data["items"]
-    }
+    returned_ids = {item["id"] for item in data["items"]}
 
     assert str(first_id) in returned_ids
     assert str(second_id) in returned_ids
@@ -182,9 +179,7 @@ async def test_get_missing_image_returns_404(
 
     assert response.status_code == 404
 
-    assert response.json()["detail"] == (
-        f"Image not found: {image_id}"
-    )
+    assert response.json()["detail"] == (f"Image not found: {image_id}")
 
 
 @pytest.mark.asyncio

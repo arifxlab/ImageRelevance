@@ -18,9 +18,7 @@ async def list_images(
     limit: int = 100,
 ) -> list[Image]:
     result = await session.execute(
-        select(Image)
-        .order_by(Image.created_at.asc())
-        .limit(limit)
+        select(Image).order_by(Image.created_at.asc()).limit(limit)
     )
 
     return list(result.scalars().all())

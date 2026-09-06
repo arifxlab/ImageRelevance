@@ -1,6 +1,5 @@
 from app.domain.job import JobStatus
 
-
 ALLOWED_TRANSITIONS: dict[JobStatus, set[JobStatus]] = {
     JobStatus.PENDING: {
         JobStatus.QUEUED,
@@ -31,8 +30,7 @@ def transition(
 ) -> JobStatus:
     if not can_transition(current, target):
         raise ValueError(
-            f"Invalid job state transition: "
-            f"{current.value} -> {target.value}"
+            f"Invalid job state transition: {current.value} -> {target.value}"
         )
 
     return target

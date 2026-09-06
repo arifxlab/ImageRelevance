@@ -13,9 +13,9 @@ __all__ = [
     "Embedding",
     "Image",
     "ImageMetadata",
-    "ProcessingJob",
+    "ImageTag",
     "Post",
+    "ProcessingJob",
     "Review",
     "Suggestion",
-    "ImageTag",
 ]

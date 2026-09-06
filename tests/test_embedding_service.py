@@ -1,5 +1,6 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.post import Post
@@ -29,9 +30,7 @@ class InvalidEmbeddingProvider(EmbeddingProvider):
 
 class UnavailableEmbeddingProvider(EmbeddingProvider):
     async def embed_text(self, text: str) -> list[float]:
-        raise EmbeddingProviderUnavailableError(
-            "Embedding provider unavailable."
-        )
+        raise EmbeddingProviderUnavailableError("Embedding provider unavailable.")
 
 
 @pytest.mark.asyncio

@@ -18,10 +18,7 @@ def test_invalid_job_transitions_are_rejected():
 
 
 def test_transition_returns_target_state():
-    assert (
-        transition(JobStatus.PENDING, JobStatus.QUEUED)
-        == JobStatus.QUEUED
-    )
+    assert transition(JobStatus.PENDING, JobStatus.QUEUED) == JobStatus.QUEUED
 
 
 def test_invalid_transition_raises_error():

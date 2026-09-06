@@ -28,10 +28,7 @@ async def list_image_endpoint(
         limit=limit,
     )
 
-    items = [
-        ImageResponse.model_validate(image)
-        for image in images
-    ]
+    items = [ImageResponse.model_validate(image) for image in images]
 
     return ImageListResponse(
         items=items,

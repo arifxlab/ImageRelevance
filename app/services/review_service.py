@@ -20,9 +20,7 @@ async def review_suggestion(
     )
 
     if suggestion is None:
-        raise ValueError(
-            f"Suggestion not found: {suggestion_id}"
-        )
+        raise ValueError(f"Suggestion not found: {suggestion_id}")
 
     current_status = SuggestionStatus(suggestion.status)
 

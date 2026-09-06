@@ -22,9 +22,7 @@ async def test_different_idempotency_keys_are_allowed():
 
         result = await session.execute(
             delete(ProcessingJob).where(
-                ProcessingJob.idempotency_key.in_(
-                    [first_key, second_key]
-                )
+                ProcessingJob.idempotency_key.in_([first_key, second_key])
             )
         )
         await session.commit()
@@ -49,8 +47,6 @@ async def test_duplicate_idempotency_key_is_rejected():
         await session.rollback()
 
         await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.idempotency_key == key
-            )
+            delete(ProcessingJob).where(ProcessingJob.idempotency_key == key)
         )
         await session.commit()

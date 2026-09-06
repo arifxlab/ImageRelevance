@@ -34,9 +34,7 @@ async def list_posts(
     limit: int = 100,
 ) -> list[Post]:
     result = await session.execute(
-        select(Post)
-        .order_by(Post.created_at.asc())
-        .limit(limit)
+        select(Post).order_by(Post.created_at.asc()).limit(limit)
     )
 
     return list(result.scalars().all())

@@ -38,11 +38,7 @@ async def test_create_and_get_job():
         assert persisted.idempotency_key == idempotency_key
         assert persisted.total_items == 10
 
-        await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.id == job_id
-            )
-        )
+        await session.execute(delete(ProcessingJob).where(ProcessingJob.id == job_id))
         await session.commit()
 
 
@@ -79,11 +75,7 @@ async def test_get_job_by_idempotency_key():
         assert persisted.id == job_id
         assert persisted.idempotency_key == idempotency_key
 
-        await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.id == job_id
-            )
-        )
+        await session.execute(delete(ProcessingJob).where(ProcessingJob.id == job_id))
         await session.commit()
 
 

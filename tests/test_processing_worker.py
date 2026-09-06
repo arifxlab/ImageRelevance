@@ -72,18 +72,19 @@ async def test_process_batch_rejects_missing_job():
 
 def test_process_batch_retries_retryable_failure():
     job_id = str(uuid4())
-    retry_error = RetryableProcessingError(
-        "vision provider unavailable"
-    )
+    retry_error = RetryableProcessingError("vision provider unavailable")
 
-    with patch(
-        "app.workers.processing._process_batch",
-        side_effect=retry_error,
-    ), patch.object(
-        process_batch,
-        "retry",
-        side_effect=Retry(),
-    ) as mock_retry:
+    with (
+        patch(
+            "app.workers.processing._process_batch",
+            side_effect=retry_error,
+        ),
+        patch.object(
+            process_batch,
+            "retry",
+            side_effect=Retry(),
+        ) as mock_retry,
+    ):
         with pytest.raises(Retry):
             process_batch.run(job_id)
 
@@ -98,15 +99,16 @@ def test_process_batch_retries_retryable_failure():
 def test_process_batch_does_not_retry_missing_job():
     job_id = str(uuid4())
 
-    with patch(
-        "app.workers.processing._process_batch",
-        side_effect=ValueError(
-            f"Processing job not found: {job_id}"
+    with (
+        patch(
+            "app.workers.processing._process_batch",
+            side_effect=ValueError(f"Processing job not found: {job_id}"),
         ),
-    ), patch.object(
-        process_batch,
-        "retry",
-    ) as mock_retry:
+        patch.object(
+            process_batch,
+            "retry",
+        ) as mock_retry,
+    ):
         with pytest.raises(
             ValueError,
             match=f"Processing job not found: {job_id}",
@@ -136,16 +138,20 @@ def test_process_batch_persists_safe_failure_after_retries_exhausted():
 
     asyncio.run(create_job())
 
-    with patch(
-        "app.workers.processing._process_batch",
-        side_effect=RetryableProcessingError(internal_error),
-    ), patch.object(
-        process_batch.request,
-        "retries",
-        3,
-    ), pytest.raises(
-        RetryableProcessingError,
-        match=internal_error,
+    with (
+        patch(
+            "app.workers.processing._process_batch",
+            side_effect=RetryableProcessingError(internal_error),
+        ),
+        patch.object(
+            process_batch.request,
+            "retries",
+            3,
+        ),
+        pytest.raises(
+            RetryableProcessingError,
+            match=internal_error,
+        ),
     ):
         process_batch.run(str(job_id))
 

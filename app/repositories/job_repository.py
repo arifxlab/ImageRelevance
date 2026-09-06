@@ -18,9 +18,7 @@ async def get_job_by_idempotency_key(
     idempotency_key: str,
 ) -> ProcessingJob | None:
     result = await session.execute(
-        select(ProcessingJob).where(
-            ProcessingJob.idempotency_key == idempotency_key
-        )
+        select(ProcessingJob).where(ProcessingJob.idempotency_key == idempotency_key)
     )
 
     return result.scalar_one_or_none()

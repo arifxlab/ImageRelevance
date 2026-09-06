@@ -1,5 +1,6 @@
-import pytest
 from uuid import uuid4
+
+import pytest
 
 from app.db.session import AsyncSessionLocal
 from app.models.image import Image
@@ -76,8 +77,6 @@ async def test_list_images_returns_oldest_first():
         assert second_id in ids
 
         await session.execute(
-            Image.__table__.delete().where(
-                Image.id.in_([first_id, second_id])
-            )
+            Image.__table__.delete().where(Image.id.in_([first_id, second_id]))
         )
         await session.commit()

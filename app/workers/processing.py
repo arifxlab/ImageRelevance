@@ -57,9 +57,7 @@ async def _process_batch(job_id: str) -> dict[str, object]:
             if job is None:
                 raise
 
-            raise RetryableProcessingError(
-                SAFE_FAILURE_MESSAGE
-            ) from exc
+            raise RetryableProcessingError(SAFE_FAILURE_MESSAGE) from exc
 
         return {
             "job_id": str(job.id),

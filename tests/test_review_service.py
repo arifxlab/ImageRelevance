@@ -68,9 +68,7 @@ async def test_review_suggestion_approves_pending_suggestion():
         assert updated_suggestion.status == "approved"
         assert review.suggestion_id == suggestion_id
         assert review.decision == "approved"
-        assert review.reason == (
-            "Human reviewer confirmed relevance."
-        )
+        assert review.reason == ("Human reviewer confirmed relevance.")
 
 
 @pytest.mark.asyncio
@@ -87,9 +85,7 @@ async def test_review_suggestion_rejects_pending_suggestion():
 
         assert updated_suggestion.status == "rejected"
         assert review.decision == "rejected"
-        assert review.reason == (
-            "Human reviewer found the image unsuitable."
-        )
+        assert review.reason == ("Human reviewer found the image unsuitable.")
 
 
 @pytest.mark.asyncio
@@ -146,7 +142,6 @@ async def test_review_suggestion_requires_existing_suggestion():
             )
 
 
-
 @pytest.mark.asyncio
 async def test_review_suggestion_rolls_back_status_change_when_review_creation_fails():
     async with AsyncSessionLocal() as session:
@@ -156,6 +151,7 @@ async def test_review_suggestion_rolls_back_status_change_when_review_creation_f
 
     async with AsyncSessionLocal() as session:
         with pytest.MonkeyPatch.context() as monkeypatch:
+
             async def failing_create_review(*args, **kwargs):
                 raise RuntimeError("review persistence failed")
 

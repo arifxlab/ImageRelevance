@@ -104,9 +104,7 @@ async def test_get_missing_post_returns_404():
         transport=transport,
         base_url="http://test",
     ) as client:
-        response = await client.get(
-            "/posts/00000000-0000-0000-0000-000000000000"
-        )
+        response = await client.get("/posts/00000000-0000-0000-0000-000000000000")
 
     assert response.status_code == 404
 
@@ -148,12 +146,11 @@ async def test_create_post_rejects_empty_content():
 
     assert response.status_code == 422
 
+
 @pytest.mark.asyncio
 async def test_create_post_hides_internal_error(monkeypatch):
     async def failing_create_post(*args, **kwargs):
-        raise RuntimeError(
-            "SECRET_DATABASE_PASSWORD_OR_INTERNAL_DETAILS"
-        )
+        raise RuntimeError("SECRET_DATABASE_PASSWORD_OR_INTERNAL_DETAILS")
 
     monkeypatch.setattr(
         "app.api.posts.create_post",
@@ -177,6 +174,8 @@ async def test_create_post_hides_internal_error(monkeypatch):
     assert response.status_code == 500
     assert response.json()["detail"] == "Internal server error."
     assert "SECRET_DATABASE_PASSWORD" not in response.text
+
+
 @pytest.mark.asyncio
 async def test_create_post_accepts_maximum_title_length():
     transport = ASGITransport(app=app)

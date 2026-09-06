@@ -24,9 +24,7 @@ async def test_create_or_get_job_creates_new_job():
         assert job.total_items == 10
 
         await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.idempotency_key == key
-            )
+            delete(ProcessingJob).where(ProcessingJob.idempotency_key == key)
         )
         await session.commit()
 
@@ -54,9 +52,7 @@ async def test_create_or_get_job_returns_existing_job():
         assert second_job.total_items == 10
 
         await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.idempotency_key == key
-            )
+            delete(ProcessingJob).where(ProcessingJob.idempotency_key == key)
         )
         await session.commit()
 
@@ -101,8 +97,6 @@ async def test_create_or_get_job_handles_unique_constraint_race(
         assert job.total_items == 7
 
         await session.execute(
-            delete(ProcessingJob).where(
-                ProcessingJob.idempotency_key == key
-            )
+            delete(ProcessingJob).where(ProcessingJob.idempotency_key == key)
         )
         await session.commit()

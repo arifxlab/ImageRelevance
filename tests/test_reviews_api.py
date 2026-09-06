@@ -79,9 +79,7 @@ async def test_review_api_approves_pending_suggestion():
     assert data["suggestion_id"] == str(suggestion_id)
     assert data["status"] == "approved"
     assert data["decision"] == "approved"
-    assert data["reason"] == (
-        "Human reviewer confirmed relevance."
-    )
+    assert data["reason"] == ("Human reviewer confirmed relevance.")
     assert data["review_id"]
 
 
@@ -153,9 +151,7 @@ async def test_review_api_returns_409_for_invalid_transition():
         )
 
     assert response.status_code == 409
-    assert "Invalid suggestion state transition" in (
-        response.json()["detail"]
-    )
+    assert "Invalid suggestion state transition" in (response.json()["detail"])
 
 
 @pytest.mark.asyncio

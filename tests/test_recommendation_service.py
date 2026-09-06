@@ -238,6 +238,7 @@ async def test_generate_recommendations_requires_post_embedding():
                 model="missing-model",
             )
 
+
 @pytest.mark.asyncio
 async def test_generate_recommendations_rolls_back_when_suggestion_creation_fails():
     post_id = uuid4()
@@ -291,6 +292,7 @@ async def test_generate_recommendations_rolls_back_when_suggestion_creation_fail
         await session.commit()
 
         with pytest.MonkeyPatch.context() as monkeypatch:
+
             async def failing_create_suggestion(*args, **kwargs):
                 raise RuntimeError("suggestion persistence failed")
 

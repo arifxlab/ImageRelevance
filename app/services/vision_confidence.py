@@ -1,6 +1,5 @@
 from app.schemas.vision import VisionAnalysis
 
-
 MIN_VISION_CONFIDENCE = 0.70
 
 

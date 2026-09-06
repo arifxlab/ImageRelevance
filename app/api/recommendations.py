@@ -70,10 +70,7 @@ async def generate_recommendations_endpoint(
             detail=str(exc),
         ) from exc
 
-    return [
-        SuggestionResponse.model_validate(suggestion)
-        for suggestion in suggestions
-    ]
+    return [SuggestionResponse.model_validate(suggestion) for suggestion in suggestions]
 
 
 @router.get(
@@ -100,7 +97,4 @@ async def list_recommendations_endpoint(
         post_id=post_id,
     )
 
-    return [
-        SuggestionResponse.model_validate(suggestion)
-        for suggestion in suggestions
-    ]
+    return [SuggestionResponse.model_validate(suggestion) for suggestion in suggestions]
