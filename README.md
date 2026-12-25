@@ -23,7 +23,7 @@ Because no model provider is included, the demo and tests use seeded metadata an
 ## How matching works
 
 ```mermaid
-flowchart LR
+flowchart TD
     Post["Post embedding"] --> Search["pgvector<br/>cosine search"]
     Images[("Image embeddings<br/>+ metadata")] --> Search
     Search --> Guard{"Mismatch guard"}
