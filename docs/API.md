@@ -1,4 +1,4 @@
-﻿# API Documentation
+# API Documentation
 
 ## Overview
 
@@ -36,7 +36,7 @@ Returns a lightweight service health response.
 ```json
 {
   "status": "ok",
-  "service": "FlyRank Capstone â€” Image Relevance & Auto-Tagging"
+  "service": "FlyRank Capstone — Image Relevance & Auto-Tagging"
 }
 ```
 
@@ -170,7 +170,7 @@ Creates a new post.
 
 | Field   | Type   | Constraints                      |
 |---------|--------|-----------------------------------|
-| title   | string | Required, 1â€“255 characters        |
+| title   | string | Required, 1–255 characters        |
 | content | string | Required, at least 1 character    |
 
 ### Response
@@ -269,10 +269,10 @@ The recommendation pipeline:
 
 | Field              | Type    | Constraints              |
 |--------------------|---------|----------------------------|
-| expected_subject   | string  | Required, 1â€“255 characters |
-| expected_category  | string  | Required, 1â€“100 characters |
-| model              | string  | Required, 1â€“255 characters |
-| limit              | integer | Default 10, range 1â€“100    |
+| expected_subject   | string  | Required, 1–255 characters |
+| expected_category  | string  | Required, 1–100 characters |
+| model              | string  | Required, 1–255 characters |
+| limit              | integer | Default 10, range 1–100    |
 
 ### Response
 
@@ -366,8 +366,8 @@ Records a human decision about a generated suggestion.
 
 ```
 pending
-   â”œâ”€â”€ approved
-   â””â”€â”€ rejected
+   ├── approved
+   └── rejected
 ```
 
 `approved` and `rejected` are terminal states.
@@ -421,7 +421,7 @@ instead of creating a duplicate job.
 
 | Field            | Type    | Constraints                    |
 |------------------|---------|----------------------------------|
-| idempotency_key  | string  | Required, 1â€“255 characters      |
+| idempotency_key  | string  | Required, 1–255 characters      |
 | total_items      | integer | Required, greater than 0        |
 
 ### Response

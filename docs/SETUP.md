@@ -1,4 +1,4 @@
-﻿SETUP AND INSTALLATION GUIDE
+# Setup and Installation Guide
 
 ## Overview
 
@@ -28,10 +28,8 @@ Verify:
 
 Clone the repository and enter the project directory:
 
-    git clone <repository-url>
-    cd flyrank-capstone-image-relevance
-
-Replace <repository-url> with the actual Git repository URL.
+    git clone https://github.com/arifxlab/ImageRelevance.git
+    cd ImageRelevance
 
 ## Create the Python Virtual Environment
 
@@ -56,6 +54,10 @@ Install runtime dependencies:
 Install development dependencies:
 
     pip install -r requirements-dev.txt
+
+Install the packages the requirements files do not list yet:
+
+    pip install greenlet pytest pytest-asyncio
 
 ## Environment Configuration
 
@@ -106,6 +108,16 @@ The development database is:
 The test database is:
 
     image_relevance_test
+
+The test database is not created by Docker Compose. Create it, then migrate it by
+pointing `DATABASE_URL` at it:
+
+    docker compose exec postgres createdb -U postgres image_relevance_test
+    $env:DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/image_relevance_test"
+    alembic upgrade head
+    Remove-Item Env:DATABASE_URL
+
+The test suite truncates its tables, so never point it at a database you want to keep.
 
 Database schema changes should be managed through Alembic migrations.
 
@@ -235,7 +247,7 @@ Each sprint should leave the repository in a verified state.
 1. Activate .venv.
 2. Start Docker Compose.
 3. Verify PostgreSQL and Redis are healthy.
-4. Run lembic upgrade head.
+4. Run `alembic upgrade head`.
 5. Start FastAPI.
 6. Start the Celery worker when background processing is required.
 7. Run focused tests.

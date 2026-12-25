@@ -1,8 +1,8 @@
-﻿# System Architecture
+# System Architecture
 
 ## 1. Overview
 
-FlyRank Capstone â€” Image Relevance & Auto-Tagging is a backend AI system that understands an image library, generates structured image metadata, creates semantic embeddings, matches images to article content, applies mismatch safeguards, and supports human review.
+FlyRank Capstone — Image Relevance & Auto-Tagging is a backend AI system that understands an image library, generates structured image metadata, creates semantic embeddings, matches images to article content, applies mismatch safeguards, and supports human review.
 
 The system is designed around a layered architecture:
 
@@ -235,6 +235,8 @@ This provides an audit trail for human decisions.
 
 Slow processing is handled through Celery.
 
+> **Current status:** the worker runs the full job lifecycle (start, complete, retry, fail) but does not call a vision or embedding model yet. No concrete AI provider is included in this repository.
+
 ```text
 API
  |
@@ -361,14 +363,14 @@ Request validation is handled by Pydantic.
 
 Important constraints include:
 
-- Job idempotency key: 1â€“255 characters
+- Job idempotency key: 1–255 characters
 - Job total items: greater than 0
-- Post title: 1â€“255 characters
+- Post title: 1–255 characters
 - Post content: non-empty
-- Recommendation subject: 1â€“255 characters
-- Recommendation category: 1â€“100 characters
-- Recommendation model: 1â€“255 characters
-- Recommendation limit: 1â€“100
+- Recommendation subject: 1–255 characters
+- Recommendation category: 1–100 characters
+- Recommendation model: 1–255 characters
+- Recommendation limit: 1–100
 - Review reason: maximum 2000 characters
 
 Invalid request payloads return controlled HTTP 422 responses.
@@ -444,7 +446,7 @@ The project uses:
 - Ruff
 - mypy
 
-The complete regression suite currently contains 142 passing tests.
+The complete regression suite currently contains 144 passing tests.
 
 Hardening tests cover:
 
@@ -461,31 +463,31 @@ Hardening tests cover:
 
 ```text
 app/
-â”œâ”€â”€ api/
-â”œâ”€â”€ core/
-â”œâ”€â”€ db/
-â”œâ”€â”€ domain/
-â”œâ”€â”€ models/
-â”œâ”€â”€ repositories/
-â”œâ”€â”€ schemas/
-â”œâ”€â”€ services/
-â””â”€â”€ workers/
+├── api/
+├── core/
+├── db/
+├── domain/
+├── models/
+├── repositories/
+├── schemas/
+├── services/
+└── workers/
 
 data/
-â””â”€â”€ evaluation/
+└── evaluation/
 
 docs/
-â””â”€â”€ ARCHITECTURE.md
+└── ARCHITECTURE.md
 
 scripts/
-â”œâ”€â”€ evaluate.py
-â””â”€â”€ evaluate_ranking.py
+├── evaluate.py
+└── evaluate_ranking.py
 
 tests/
-â””â”€â”€ regression and unit tests
+└── regression and unit tests
 
 alembic/
-â””â”€â”€ database migrations
+└── database migrations
 ```
 
 ## 18. Architectural Principles
