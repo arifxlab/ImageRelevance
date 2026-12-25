@@ -1,10 +1,12 @@
-﻿# AI Pipeline Documentation
+# AI Pipeline Documentation
 
 ## Overview
 
 FlyRank Capstone uses a staged AI pipeline to understand images, represent images and posts as vectors, generate semantic matches, and prevent unsafe or low-confidence recommendations.
 
 The system deliberately separates AI generation from validation and decision-making. AI output is treated as an input that must pass application-level validation and safety checks.
+
+> **Current status:** this page describes the intended end-to-end design. Validation, vector search, the mismatch guard, suggestions and human review are implemented. The vision and embedding providers exist as interfaces only, and the background worker does not call a model yet.
 
 ## Pipeline
 
